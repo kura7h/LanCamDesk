@@ -1,0 +1,93 @@
+# ==========================================
+# Secrets, User Configs & Local Media
+# ==========================================
+.env
+.env.*
+!.env.example
+*secrets*
+*.secret
+*.key
+*.pfx
+*.pem
+appsettings.Local.json
+appsettings.Development.json
+config.local.json
+camera_config.json
+user_settings.json
+
+# Downloaded recordings & logs
+downloads/
+recordings/
+logs/
+*.log
+*.mp4
+*.ts
+*.mkv
+*.avi
+*.jpg
+*.jpeg
+*.png
+!docs/**/*.png
+!docs/**/*.jpg
+!src/**/Assets/**/*.png
+!src/**/Assets/**/*.ico
+
+# ==========================================
+# .NET / C# / Avalonia
+# ==========================================
+bin/
+obj/
+out/
+publish/
+*.user
+*.userosscache
+*.sln.docstates
+*.suo
+*.cache
+*.nupkg
+*.snupkg
+.vs/
+TestResults/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# ==========================================
+# Python
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+pip-wheel-metadata/
+
+# ==========================================
+# IDEs, Editors & OS
+# ==========================================
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
