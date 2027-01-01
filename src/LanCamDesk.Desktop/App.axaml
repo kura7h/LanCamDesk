@@ -1,0 +1,72 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LanCamDesk.Desktop.App"
+             RequestedThemeVariant="Dark">
+
+  <Application.Resources>
+    <!-- Segoe Fluent Icons ships with Windows 11; Segoe MDL2 Assets with Windows 10. -->
+    <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#0E1014" />
+    <SolidColorBrush x:Key="PanelBrush" Color="#161A21" />
+    <SolidColorBrush x:Key="CardBrush" Color="#1D222B" />
+    <SolidColorBrush x:Key="BorderBrushSubtle" Color="#2A303B" />
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#8B95A5" />
+    <SolidColorBrush x:Key="AccentBrushApp" Color="#3B82F6" />
+    <SolidColorBrush x:Key="ErrorBannerBrush" Color="#3A1D22" />
+    <SolidColorBrush x:Key="ErrorTextBrush" Color="#FF9AA5" />
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+
+    <Style Selector="TextBlock.icon">
+      <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+    </Style>
+    <Style Selector="TextBlock.sectionHeader">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="LetterSpacing" Value="1" />
+      <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+    </Style>
+
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{StaticResource CardBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSubtle}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="14" />
+    </Style>
+
+    <Style Selector="Button.toolbar, ToggleButton.toolbar, RadioButton.toolbar">
+      <Setter Property="Padding" Value="12,6" />
+      <Setter Property="MinHeight" Value="34" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="Button.ptz">
+      <Setter Property="Width" Value="58" />
+      <Setter Property="Height" Value="58" />
+      <Setter Property="CornerRadius" Value="29" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Background" Value="#262C37" />
+      <Setter Property="FontSize" Value="20" />
+    </Style>
+
+    <Style Selector="Button.action">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="Height" Value="64" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Background" Value="#232935" />
+    </Style>
+  </Application.Styles>
+</Application>

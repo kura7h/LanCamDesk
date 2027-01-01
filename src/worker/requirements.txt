@@ -1,0 +1,3 @@
+# Runtime dependencies of the LanCamDesk camera worker.
+# Install with:  python -m pip install -r src/worker/requirements.txt
+pytapo==3.4.18

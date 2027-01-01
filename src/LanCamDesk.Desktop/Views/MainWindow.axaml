@@ -1,0 +1,189 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:LanCamDesk.Desktop.ViewModels"
+        xmlns:views="using:LanCamDesk.Desktop.Views"
+        mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="760"
+        x:Class="LanCamDesk.Desktop.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="LanCamDesk"
+        Width="1280" Height="760" MinWidth="900" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource AppBackgroundBrush}">
+
+  <Grid ColumnDefinitions="78*,22*">
+
+    <!-- ===================== Left: live video area ===================== -->
+    <Grid Grid.Column="0" RowDefinitions="Auto,*,Auto">
+
+      <!-- Header (outside the native VideoView surface) -->
+      <Border Grid.Row="0" Background="{StaticResource PanelBrush}" Padding="16,10"
+              BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="0,0,0,1">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <TextBlock Classes="icon" Text="&#xE714;" FontSize="18" Foreground="{StaticResource AccentBrushApp}" />
+            <TextBlock Text="LanCamDesk" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" />
+            <TextBlock Classes="muted" Text="{Binding CameraTitle}" VerticalAlignment="Center" Margin="8,0,0,0" />
+          </StackPanel>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Ellipse Width="9" Height="9" Fill="{Binding StreamIndicatorBrush}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding StreamStatusText}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Video viewport. No interactive XAML is overlaid on the VideoView (airspace). -->
+      <Border Grid.Row="1" Background="Black">
+        <Panel>
+          <StackPanel IsVisible="{Binding !IsVideoVisible}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                      Spacing="14" MaxWidth="480">
+            <TextBlock Classes="icon" Text="&#xE714;" FontSize="56" Foreground="#3A4250" />
+            <TextBlock Text="{Binding PlaceholderTitle}" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" />
+            <TextBlock Classes="muted" Text="{Binding PlaceholderMessage}" TextWrapping="Wrap" TextAlignment="Center" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Margin="0,6,0,0">
+              <Button Classes="accent toolbar" Content="Open Settings" Command="{Binding OpenSettingsCommand}"
+                      IsVisible="{Binding !IsConfigured}" />
+              <Button Classes="accent toolbar" Content="Play" Command="{Binding PlayCommand}"
+                      IsVisible="{Binding IsConfigured}" />
+            </StackPanel>
+          </StackPanel>
+
+          <views:VlcVideoView MediaPlayer="{Binding MediaPlayer}" IsVisible="{Binding IsVideoVisible}"
+                              HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+        </Panel>
+      </Border>
+
+      <!-- Footer: stream controls -->
+      <Border Grid.Row="2" Background="{StaticResource PanelBrush}" Padding="12,8"
+              BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="0,1,0,0">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button Classes="toolbar" Command="{Binding PlayCommand}" AutomationProperties.Name="Play" ToolTip.Tip="Start the live stream">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Classes="icon" Text="&#xE768;" />
+                <TextBlock Text="Play" />
+              </StackPanel>
+            </Button>
+            <Button Classes="toolbar" Command="{Binding StopCommand}" AutomationProperties.Name="Stop" ToolTip.Tip="Stop the live stream">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Classes="icon" Text="&#xE71A;" />
+                <TextBlock Text="Stop" />
+              </StackPanel>
+            </Button>
+            <Button Classes="toolbar" Command="{Binding ReconnectCommand}" AutomationProperties.Name="Reconnect" ToolTip.Tip="Reconnect camera control and stream">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Classes="icon" Text="&#xE72C;" />
+                <TextBlock Text="Reconnect" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+            <TextBlock Classes="muted" Text="Quality" VerticalAlignment="Center" Margin="0,0,4,0" />
+            <RadioButton Classes="toolbar" Theme="{StaticResource {x:Type ToggleButton}}" GroupName="StreamQuality"
+                         Content="HD" IsChecked="{Binding IsHdSelected}" ToolTip.Tip="High quality (stream1)" />
+            <RadioButton Classes="toolbar" Theme="{StaticResource {x:Type ToggleButton}}" GroupName="StreamQuality"
+                         Content="SD" IsChecked="{Binding IsSdSelected}" ToolTip.Tip="Standard quality (stream2)" />
+            <Button Classes="toolbar" Command="{Binding ToggleMuteCommand}" AutomationProperties.Name="Mute" ToolTip.Tip="{Binding MuteToolTip}" Margin="8,0,0,0">
+              <TextBlock Classes="icon" Text="{Binding MuteGlyph}" />
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ===================== Right: control sidebar ===================== -->
+    <Border Grid.Column="1" MinWidth="260" Background="{StaticResource PanelBrush}"
+            BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1,0,0,0">
+      <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="16">
+
+        <!-- PTZ directional pad -->
+        <StackPanel Grid.Row="0" Spacing="12">
+          <TextBlock Classes="sectionHeader" Text="PAN / TILT" />
+          <Border Width="214" Height="214" CornerRadius="107" Background="{StaticResource CardBrush}"
+                  BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1" HorizontalAlignment="Center">
+            <Grid RowDefinitions="*,*,*" ColumnDefinitions="*,*,*" Margin="6">
+              <Button Grid.Row="0" Grid.Column="1" Classes="ptz" Command="{Binding MoveCommand}" CommandParameter="Up"
+                      AutomationProperties.Name="Tilt up"
+                      ToolTip.Tip="Tilt up">
+                <TextBlock Classes="icon" Text="&#xE70E;" />
+              </Button>
+              <Button Grid.Row="1" Grid.Column="0" Classes="ptz" Command="{Binding MoveCommand}" CommandParameter="Left"
+                      AutomationProperties.Name="Pan left"
+                      ToolTip.Tip="Pan left">
+                <TextBlock Classes="icon" Text="&#xE76B;" />
+              </Button>
+              <Border Grid.Row="1" Grid.Column="1" Width="40" Height="40" CornerRadius="20" Background="#11151B"
+                      HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Ellipse Width="10" Height="10" Fill="{Binding ConnectionIndicatorBrush}" />
+              </Border>
+              <Button Grid.Row="1" Grid.Column="2" Classes="ptz" Command="{Binding MoveCommand}" CommandParameter="Right"
+                      AutomationProperties.Name="Pan right"
+                      ToolTip.Tip="Pan right">
+                <TextBlock Classes="icon" Text="&#xE76C;" />
+              </Button>
+              <Button Grid.Row="2" Grid.Column="1" Classes="ptz" Command="{Binding MoveCommand}" CommandParameter="Down"
+                      AutomationProperties.Name="Tilt down"
+                      ToolTip.Tip="Tilt down">
+                <TextBlock Classes="icon" Text="&#xE70D;" />
+              </Button>
+            </Grid>
+          </Border>
+          <TextBlock Classes="muted" FontSize="12" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                     Text="Connect to the camera to enable movement." IsVisible="{Binding !IsConnected}" />
+        </StackPanel>
+
+        <!-- Connection / device info -->
+        <StackPanel Grid.Row="1" Spacing="10" Margin="0,20,0,0">
+          <TextBlock Classes="sectionHeader" Text="CAMERA" />
+          <Border Classes="card">
+            <StackPanel Spacing="6">
+              <TextBlock Text="{Binding CameraTitle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Ellipse Width="9" Height="9" Fill="{Binding ConnectionIndicatorBrush}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding ConnectionStatusText}" VerticalAlignment="Center" />
+              </StackPanel>
+              <TextBlock Classes="muted" FontSize="12" Text="{Binding DeviceDetails}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+
+          <Border Background="{StaticResource ErrorBannerBrush}" CornerRadius="8" Padding="12,10"
+                  IsVisible="{Binding HasError}">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding LastError}" Foreground="{StaticResource ErrorTextBrush}" TextWrapping="Wrap" FontSize="12" />
+              <Button Grid.Column="1" Padding="6,2" Margin="6,0,0,0" VerticalAlignment="Top" Background="Transparent"
+                      Command="{Binding DismissErrorCommand}" ToolTip.Tip="Dismiss">
+                <TextBlock Classes="icon" Text="&#xE711;" FontSize="10" />
+              </Button>
+            </Grid>
+          </Border>
+
+          <Border Background="#1B2A3F" CornerRadius="8" Padding="12,10" IsVisible="{Binding HasInfoMessage}">
+            <TextBlock Text="{Binding InfoMessage}" TextWrapping="Wrap" FontSize="12" />
+          </Border>
+        </StackPanel>
+
+        <!-- Bottom actions -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,10,*">
+          <Button Grid.Column="0" Classes="action" Command="{Binding ShowDownloadsInfoCommand}"
+                  AutomationProperties.Name="Downloads"
+                  ToolTip.Tip="Video downloads — coming in Phase 2">
+            <StackPanel Spacing="4" HorizontalAlignment="Center">
+              <TextBlock Classes="icon" Text="&#xE896;" FontSize="20" />
+              <TextBlock Text="Downloads" FontSize="12" HorizontalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="2" Classes="action" Command="{Binding OpenSettingsCommand}"
+                  AutomationProperties.Name="Settings"
+                  ToolTip.Tip="Camera setup and settings">
+            <StackPanel Spacing="4" HorizontalAlignment="Center">
+              <TextBlock Classes="icon" Text="&#xE713;" FontSize="20" />
+              <TextBlock Text="Settings" FontSize="12" HorizontalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </Grid>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>
