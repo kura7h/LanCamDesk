@@ -1,98 +1,119 @@
 # LanCamDesk
 
-A lightweight Windows desktop client for Tapo IP cameras on your local network — no Android emulator, no cloud.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
+[![Platform: Windows](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6.svg?style=for-the-badge)](#requirements)
+[![.NET 10](https://img.shields.io/badge/.NET-10-512BD4.svg?style=for-the-badge)](#requirements)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg?style=for-the-badge)](#requirements)
 
-> **Status:** v0.1 (first vertical slice). Targets the **Tapo C520WS** over LAN or a private VPN.
+A lightweight Windows desktop client for viewing and controlling Tapo IP cameras over your local network — no Android emulator, no cloud dependency.
 
-## Features (v0.1)
+> **Status:** Early release (v0.1). Tested with **TP-Link Tapo C520WS** over LAN and private VPN.
 
-- Camera Setup & Settings window with **Test Connection** (`pytapo` `getBasicInfo()`), Save & Connect, Disconnect
-- Live **RTSP** view (HD `stream1` / SD `stream2`) via LibVLC with low-latency options, Play / Stop / Reconnect, mute
-- **Pan/Tilt** directional pad with configurable step size
-- Credentials stored only in your Windows profile, encrypted with **DPAPI**
-- Downloads button is a placeholder — **SD-card video downloads are planned for Phase 2**
+<!-- Uncomment after adding a screenshot (blur any private IP/video first)
+![LanCamDesk Main Window](docs/screenshot.png)
+-->
 
-## Architecture
+## Features
 
-```
-LanCamDesk.Desktop (C# / Avalonia, MVVM)  ──JSON Lines over stdin/stdout──►  src/worker (Python / pytapo)
-        │                                                                         │
-        └── LibVLCSharp ── RTSP :554 ──► camera ◄── HTTPS :443 (control) ─────────┘
-```
+- **Live RTSP Stream** — Watch your camera in **HD** (`stream1`) or **SD** (`stream2`) with low-latency LibVLC playback, Play / Stop / Reconnect, and audio mute.
+- **Pan & Tilt Controls** — 4-way directional camera control with configurable step size.
+- **Easy Camera Setup** — Dedicated Settings window with a **Test Connection** check before saving.
+- **Private & Local by Design** — Passwords stay on your PC and are encrypted with Windows **DPAPI** (`CurrentUser`).
 
-The UI starts the Python worker as a child process and keeps one authenticated `pytapo` session alive across
-clicks. The worker is bound to a Windows Job Object and exits when its stdin closes, so no orphaned `python.exe`
-remains. Protocol details: [docs/IPC.md](docs/IPC.md).
+**Planned next (Phase 2):**
+- Local SD-card video recording downloads (currently shown as a placeholder button)
+- Camera presets, privacy mode, and device settings
+- Support for additional Tapo camera models
 
-```
-LanCamDesk.sln
-src/LanCamDesk.Desktop/     Avalonia app (Views, ViewModels, Services)
-src/worker/                 Python worker (lancamdesk_worker), requirements.txt, tests/
-tests/LanCamDesk.Desktop.Tests/  xUnit tests
-docs/IPC.md                 UI <-> worker protocol
-```
+## Requirements
 
-## Prerequisites (Windows 10/11 x64)
+- **Windows 10 / 11** (64-bit)
+- **[.NET 10 SDK](https://dotnet.microsoft.com/download)**
+- **[Python 3.10+](https://www.python.org/downloads/windows/)** (tested with Python 3.14)
 
-- [.NET SDK 10](https://dotnet.microsoft.com/download) (`dotnet --list-sdks`)
-- [Python 3.10+](https://www.python.org/downloads/windows/) (tested with 3.14)
-- Tapo app setup on the camera:
-  - **Camera Account** (Camera Settings › Advanced Settings › Camera Account) — used for RTSP
-  - **Third-Party Compatibility** enabled, if your firmware shows this option
-  - Your **TP-Link Cloud password** — used for local control with the fixed username `admin`
+## Step 1: Prepare Your Camera (Tapo Mobile App)
 
-## Setup & run
+Before your first connection, check these three settings in the official Tapo mobile app:
 
-From the repository root (PowerShell):
+1. **Create a Camera Account** *(used for the live RTSP video stream)*:
+   *Camera Settings → Advanced Settings → Camera Account*
+2. **Enable Third-Party Compatibility** *(if shown on your firmware)*:
+   *Tapo App → Me → Third-Party Services → Third-Party Compatibility*
+3. **Note your camera's local IP address**:
+   *Camera Settings → Device Info → IP Address* *(a static DHCP lease on your router is recommended)*
+
+> **Tip:** Local Pan/Tilt control uses your **TP-Link Cloud password** (paired automatically with the local username `admin`), while the live video stream uses your separate **Camera Account** username and password.
+
+## Step 2: Install & Run
+
+Run these commands from the repository root in **PowerShell**:
 
 ```powershell
-# 1. Python worker environment (LanCamDesk picks up src\worker\.venv automatically)
+# 1. Create the Python worker environment (detected automatically by LanCamDesk)
 python -m venv src\worker\.venv
 src\worker\.venv\Scripts\python.exe -m pip install -r src\worker\requirements.txt
 
-# 2. Build and run the desktop app
+# 2. Build and launch LanCamDesk
 dotnet build LanCamDesk.sln
 dotnet run --project src\LanCamDesk.Desktop
 ```
 
-Then click the **gear** icon, enter the camera IP, the TP-Link Cloud password and the Camera Account, press
-**Test Connection**, then **Save & Connect**.
+## Step 3: Connect Your Camera
 
-Optional overrides: `LANCAMDESK_PYTHON` (path to `python.exe`) and `LANCAMDESK_WORKER_DIR` (path to `src\worker`).
+1. Click the **Settings** (gear) icon in the bottom-right corner.
+2. Enter your **Camera IP**, **TP-Link Cloud Password**, and **Camera Account** credentials.
+3. Click **Test Connection**, then **Save & Connect**.
 
-## Tests
+## Privacy & Network Security
 
-```powershell
-dotnet test LanCamDesk.sln
-cd src\worker; .venv\Scripts\python.exe -m unittest discover -s tests -t . -v
-```
-
-The Python tests use a mocked `Tapo` client; no camera is needed.
-
-## Security
-
-- Settings live in `%APPDATA%\LanCamDesk\settings.json`; the Cloud and RTSP passwords are encrypted with Windows DPAPI
-  (current user). Logs live in `%LOCALAPPDATA%\LanCamDesk\logs` and are redacted (no passwords, no RTSP credentials).
-- Nothing personal is stored in this repository. 
-- Access the camera only on your **LAN** or through a **private VPN** such as Tailscale or WireGuard.
-  **Do not** expose ports 443/554 with router port-forwarding — RTSP and the camera's local API were not designed
-  for the open internet.
+- **Local encrypted storage:** Settings are saved to `%APPDATA%\LanCamDesk\settings.json`, with both passwords encrypted using Windows DPAPI (readable only by your Windows user account).
+- **Redacted logs:** Diagnostic logs are stored in `%LOCALAPPDATA%\LanCamDesk\logs` with passwords and RTSP credentials automatically stripped.
+- **Remote access:** Use LanCamDesk on your **LAN** or over a **private VPN** (such as Tailscale or WireGuard). **Never** expose camera ports (`443` or `554`) to the public internet via router port forwarding.
 
 ## Troubleshooting
 
-| Message | What to check |
+| Symptom / Message | What to check |
 | --- | --- |
-| Authentication failed | Use the TP-Link **Cloud** password (not your email, not the Camera Account). |
-| Privacy Mode is ON | Turn Privacy Mode off in the Tapo app; it blocks motor movement. |
-| Stream could not be opened | Camera Account username/password, RTSP port 554, try SD (`stream2`). |
-| Python could not be started / pytapo not installed | Re-run the setup commands above or set `LANCAMDESK_PYTHON`. |
+| **Authentication failed** | Make sure you entered your **TP-Link Cloud password** (not your email and not the Camera Account password). |
+| **Privacy Mode is ON** | Turn off Privacy Mode in the Tapo app — it physically blocks motor movement. |
+| **Stream could not be opened** | Verify your **Camera Account** username/password and RTSP port `554`, or try switching to **SD (`stream2`)**. |
+| **Python could not be started / `pytapo` not installed** | Re-run Step 2 above, or point `LANCAMDESK_PYTHON` to your `python.exe`. |
 
-## License & attribution
+---
 
-LanCamDesk is licensed under the [MIT License](LICENSE). Third-party components (including LibVLC / LibVLCSharp under
-LGPL-2.1-or-later) are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+## Development
+
+<details>
+<summary>Architecture, environment overrides, and running tests</summary>
+
+### Architecture
+
+- **Desktop UI (`src/LanCamDesk.Desktop`)** — C# / Avalonia UI (MVVM) + LibVLCSharp for direct RTSP playback (`:554`).
+- **Camera Worker (`src/worker`)** — Python `pytapo` child process communicating with the UI via JSON Lines over `stdin`/`stdout` (keeps one authenticated HTTPS `:443` session alive and exits cleanly via a Windows Job Object when the app closes).
+- **IPC Contract** — Documented in [docs/IPC.md](docs/IPC.md).
+
+### Optional Environment Overrides
+
+- `LANCAMDESK_PYTHON` — custom path to `python.exe`
+- `LANCAMDESK_WORKER_DIR` — custom path to `src\worker`
+
+### Running Tests
+
+```powershell
+# C# unit tests
+dotnet test LanCamDesk.sln
+
+# Python worker unit tests (mocked Tapo client, no physical camera required)
+cd src\worker; .venv\Scripts\python.exe -m unittest discover -s tests -t . -v
+```
+
+</details>
+
+## License & Attribution
+
+LanCamDesk is licensed under the [MIT License](LICENSE).
+Third-party components and their licenses (including `pytapo`, Avalonia UI, and LGPL LibVLC / LibVLCSharp) are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Disclaimer
 
-LanCamDesk is an independent, unofficial open-source project and is not affiliated with, endorsed by, or connected
-to TP-Link or Tapo. All product names, logos, and trademarks are the property of their respective owners.
+LanCamDesk is an independent, unofficial open-source project and is not affiliated with, endorsed by, or connected to TP-Link or Tapo. All product names, logos, and trademarks belong to their respective owners.
