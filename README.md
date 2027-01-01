@@ -73,7 +73,7 @@ The Python tests use a mocked `Tapo` client; no camera is needed.
 
 - Settings live in `%APPDATA%\LanCamDesk\settings.json`; the Cloud and RTSP passwords are encrypted with Windows DPAPI
   (current user). Logs live in `%LOCALAPPDATA%\LanCamDesk\logs` and are redacted (no passwords, no RTSP credentials).
-- Nothing personal is stored in this repository. Never commit settings files, recordings or `.env` files.
+- Nothing personal is stored in this repository. 
 - Access the camera only on your **LAN** or through a **private VPN** such as Tailscale or WireGuard.
   **Do not** expose ports 443/554 with router port-forwarding — RTSP and the camera's local API were not designed
   for the open internet.
